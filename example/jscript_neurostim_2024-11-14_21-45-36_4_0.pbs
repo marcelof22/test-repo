@@ -1,0 +1,28 @@
+#!/bin/bash
+#SBATCH -p qcpu
+#SBATCH -A OPEN-30-42
+#SBATCH -N 1
+
+#SBATCH -G 1
+
+#SBATCH -t 24:0:0
+#SBATCH -J FORWARD_PLANNING_SIMULATION_4_0
+#SBATCH -e /scratch/project/open-30-42/k-Dispatch/icudova/tp_11354/results/FORWARD_PLANNING_SIMULATION_4_0.err
+#SBATCH -o /scratch/project/open-30-42/k-Dispatch/icudova/tp_11354/results/FORWARD_PLANNING_SIMULATION_4_0.log
+
+cd $SLURM_SUBMIT_DIR
+
+export OMP_PROC_BIND=true
+export OMP_PLACES=cores
+
+#load modules
+ml purge
+ml HDF5/1.14.4-GCC-11.3.0-serial #CUDAcore/11.1.1 
+
+# Set paths
+export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/home/icudova/dispatcher/programs/MatlabRuntime/2021a/runtime/glnxa64:/home/icudova/dispatcher/programs/MatlabRuntime/2021a/bin/glnxa64:/home/icudova/dispatcher/programs/MatlabRuntime/2021a/sys/os/glnxa64:/home/icudova/dispatcher/programs/MatlabRuntime/2021a/sys/opengl/lib/glnxa64
+
+flags=$(h5dump -a /output_flags /scratch/project/open-30-42/k-Dispatch/icudova/tp_11354/fw_planning_pre_output_0.h5 | grep -o '" --p_raw.*"' | sed 's/"//g')
+
+# cd $PBS_O_WORKDIR
+/home/icudova/dispatcher/programs/kspaceFirstOrder-OMP -i "/scratch/project/open-30-42/k-Dispatch/icudova/tp_11354/fw_planning_pre_output_0.h5" -o "/scratch/project/open-30-42/k-Dispatch/icudova/tp_11354/fw_planning_post_input_0.h5" ${flags} --verbose 2 > /scratch/project/open-30-42/k-Dispatch/icudova/tp_11354/results/FORWARD_PLANNING_SIMULATION_2024-11-14_21-45-36_4_0.log 2> /scratch/project/open-30-42/k-Dispatch/icudova/tp_11354/results/FORWARD_PLANNING_SIMULATION_2024-11-14_21-45-36_4_0.err
